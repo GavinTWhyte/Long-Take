@@ -1,15 +1,17 @@
 # The Long Take
 
-Three picks for tonight, an argument afterwards, and a map of how 437 films and series connect.
+437 films and series on one timeline that re-ranks to your taste.
 
 Open the site: https://gavintwhyte.github.io/Long-Take/
 
-- **Tonight** gives three picks for the time and service you have. Score one and the page argues back.
-- **Library** holds every title, with filters.
-- **Map** shows what fed each film and what answered it.
+- **The timeline** gives every title a bar, from 1924 to 2026. Drag along it, or tap a decade to zoom in. Arcs show what a title led to and what fed it.
+- **For you** has moods, the essentials, trails from the easy title to the strange one, and twelve picks for the week.
+- **List** holds what you want to watch.
+- **Map** shows how the titles connect.
+- **All titles** has the filters.
 - **Verdicts** keeps your scores, and puts new films on trial.
 
-Scores and notes are stored only in your browser.
+Your list, scores and notes are stored only in your browser.
 
 ## What to trust
 
