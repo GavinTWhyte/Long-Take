@@ -1,0 +1,36 @@
+# Fortnightly refresh
+
+The page is built from `src/`. Never edit `index.html` by hand.
+
+## Each run
+
+1. **New titles, about 5 to 12.** Look for films and series released or premiered since the last commit, plus notable ones arriving in Irish cinemas or on Irish streaming. Use current critics' lists, festival awards and reviews. Range across countries and languages, include documentaries and series, and do not add a title just because it is heavily marketed. Fewer good ones beats a full quota.
+2. **Where to watch, about 20 titles.** Take titles with no `wa`, starting with the best ranked and the newest, and also re-check a few with the oldest `d`. Use a page that shows Irish availability. A UK or US listing is not evidence for Ireland. If nothing confirms it, leave the title alone.
+3. **Corrections.** Update titles whose text is now wrong: a premise written before release, a new major award, a year or running time you can confirm. Do not rewrite verdicts for style.
+4. `python3 build.py`, then `python3 check.py`. Look at `/tmp/long-take-390.png` and `/tmp/long-take-1200.png`. Fix problems, and never weaken a check to get past it.
+5. Commit with a message naming what was added, and push to `main`. The site updates by itself.
+
+If a check still fails, push nothing and say what failed.
+
+## A title, one line of `src/titles.json`
+
+| Field | Meaning |
+|---|---|
+| `t` `y` `d` `c` `g` | title, year, directors or creators, countries, genre (one that `build.py` lists) |
+| `m` `k` `a` | minutes (0 if not confirmed, or a series), `Film` or `Series`, up to four actors |
+| `w` | awards, reusing the exact names already in the file |
+| `h` | themes: `wo` women on their own terms, `fo` form and filmmaking, `dr` dreams and puzzles, `ap` awful people, `lo` love, `fa` family, `em` empire and power, `me` memory and history, `ch` childhood, `mo` work and money |
+| `st` | 1 easy to 5 strange or demanding |
+| `v` `x` | one or two short sentences with a point of view; a warning, or empty |
+| `r` `mu` `tv` `ny` | rank in the Sight and Sound, MUBI, BBC and New York Times polls. 0 unless seen on the poll itself |
+| `yr` `gt` | `[[year, rank]]` in the critics' film list, and in the Guardian's TV list |
+| `o` | a drawing named in `src/glyphs.json`, something seen in that title |
+| `wa` | `{"s": [services], "f": 1 if free, "r": 1 if it can be rented, "d": "29 Nov 2026"}`. `d` is the day it was checked; empty means likely, not checked |
+
+Leave `n` out of a new title; the build sets it. Never remove a title.
+
+Give every new title one to three links in `src/links.json`: `[title, title, reason]`. The reason says in one plain line what the two share, and must be true.
+
+## Voice
+
+Plain words, short sentences, dry. The critic has not watched the films, so a verdict on a new one describes the premise or reports what reviewers say, and never claims to have seen it. Write everything fresh: no copied review or synopsis text. No spoilers. No private details about anyone.

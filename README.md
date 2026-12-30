@@ -21,3 +21,5 @@ Rankings come from the Sight and Sound polls, the New York Times, the Guardian, 
 Drawings are original. The typeface is Archivo, under the SIL Open Font License.
 
 Spotted a mistake or a missing title? Open an issue.
+
+The page is built from `src/` with `python3 build.py` and tested with `python3 check.py`. New titles are added on the 1st and 15th of each month, following [REFRESH.md](REFRESH.md).

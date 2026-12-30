@@ -1,0 +1,45 @@
+"""Build index.html from src/. Run: python3 build.py   Stops with a message if the data is wrong."""
+import base64, json, subprocess, sys
+S = "src/"
+F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json"))
+err = []
+GENRES = {"Documentary","Thriller","Musical","Western","Animation","Action","Romance","Mystery","Comedy","Fantasy","Science fiction","Adventure","Horror","Crime","Drama","Experimental","War"}
+THEMES = {"wo","fo","dr","ap","lo","fa","em","me","ch","mo"}
+BLANK = dict(m=0, a=[], w=[], h=[], x="", r=0, mu=0, tv=0, ny=0, yr=[], gt=[], free=None, trial=False)
+top = {}
+for f in F:
+    if "n" in f: top[f["o"]] = max(top.get(f["o"], -1), f["n"])
+old = {f["t"] for f in F if "n" in f}
+for f in F:
+    t = f.get("t", "?")
+    miss = [k for k in ("t", "y", "d", "c", "g", "k", "st", "v", "o") if not f.get(k)]
+    if miss: err.append(f"{t}: missing {miss}"); continue
+    for k, v in BLANK.items(): f.setdefault(k, v)
+    if f["g"] not in GENRES: err.append(f"{t}: unknown genre {f['g']}")
+    if f["k"] not in ("Film", "Series"): err.append(f"{t}: k must be Film or Series")
+    if set(f["h"]) - THEMES: err.append(f"{t}: unknown theme {set(f['h']) - THEMES}")
+    if f["st"] not in (1, 2, 3, 4, 5): err.append(f"{t}: st must be 1 to 5")
+    if f["o"] not in G: err.append(f"{t}: no drawing called {f['o']}")
+    if "n" not in f: f["n"] = top[f["o"]] = top.get(f["o"], -1) + 1
+T = [f["t"] for f in F]
+err += [f"duplicate title: {t}" for t in set(T) if T.count(t) > 1]
+Y = {f["t"]: f.get("y", 0) for f in F}; seen = set()
+for a, b, why in L:
+    if a not in Y or b not in Y: err.append(f"link to a missing title: {a} > {b}"); continue
+    if frozenset((a, b)) in seen: err.append(f"duplicate link: {a} > {b}")
+    seen.add(frozenset((a, b)))
+linked = {t for a, b, _ in L for t in (a, b)}
+if err: sys.exit("\n".join(err))
+json_rows = lambda x: "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False) for i in x) + "\n]\n"
+open(S + "titles.json", "w").write(json_rows(F))
+safe = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
+h = open(S + "template.html").read()
+for k, v in {"__COUNT__": str(len(F)), "__FIRST__": str(min(Y.values())), "__LAST__": str(max(Y.values())),
+             "__FONT__": base64.b64encode(open(S + "archivo.woff2", "rb").read()).decode(),
+             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L)}.items(): h = h.replace(k, v)
+open("index.html", "w").write(h)
+r = open("README.md").read().split("\n")
+r = [f"{len(F)} films and series on one timeline that re-ranks to your taste." if "films and series on one timeline" in x else x for x in r]
+open("README.md", "w").write("\n".join(r))
+print(f"{len(F)} titles, {len(L)} links, {sum('wa' in f for f in F)} with where to watch")
+print("not linked:", [f["t"] for f in F if f["t"] not in linked and "n" in f and f["t"] not in old])
