@@ -19,7 +19,7 @@ Your list, scores and notes are stored only in your browser.
 
 Rankings come from the Sight and Sound polls, the New York Times, the Guardian, BBC Culture and MUBI members. Most casts, running times and awards have not been checked yet. The verdicts and the links between films are opinions, written by Claude, an AI that has read about these titles and not watched them.
 
-Every title with enough evidence has one score out of 100, worked out in [rating.py](rating.py) from critics, polls, audiences and awards. The page shows the workings. Critics' and audience scores also stay visible on their own, with source and date. Scores from [OMDb](https://www.omdbapi.com/) are used under CC BY-NC 4.0. This site is not connected to any of them.
+Every title with enough evidence has one score out of 100, worked out in [rating.py](rating.py). Named critics lead: their polls, yearly lists and reviews. Awards, Metacritic and IMDb count for less, and averages alone never make a score. Rotten Tomatoes is not used. The page shows the workings. Critics' and audience scores also stay visible on their own, with source and date. Scores from [OMDb](https://www.omdbapi.com/) are used under CC BY-NC 4.0. This site is not connected to any of them.
 
 Drawings are original. The typeface is Archivo, under the SIL Open Font License.
 

@@ -9,12 +9,12 @@ Q = """SELECT ?l ?f ?y ?who ?id ?s ?by ?when WHERE {
   { ?f wdt:P577 ?date } UNION { ?f wdt:P580 ?date }
   BIND(YEAR(?date) AS ?y)
   ?f p:P444 ?x . ?x ps:P444 ?s ; pq:P447 ?r .
-  VALUES (?r ?by) { (wd:Q105584 "rt") (wd:Q150248 "mc") }
+  VALUES (?r ?by) { (wd:Q150248 "mc") }
   OPTIONAL { ?x pq:P585 ?when }
   OPTIONAL { ?f wdt:P345 ?id }
   OPTIONAL { ?f wdt:P57|wdt:P170|wdt:P58 ?p . ?p rdfs:label ?who . FILTER(LANG(?who) IN ("en","mul")) }
 }"""
-SHAPE = {"mc": re.compile(r"^(\d{1,3})\s*/\s*100$"), "rt": re.compile(r"^(\d{1,3})\s*%$")}
+SHAPE = {"mc": re.compile(r"^(\d{1,3})\s*/\s*100$")}
 
 def ask(titles):
     lit = lambda t: json.dumps(t, ensure_ascii=False)

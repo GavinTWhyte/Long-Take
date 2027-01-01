@@ -39,8 +39,7 @@ def find(f, old, ask=ask):
 
 def read(d, today):
     num = lambda v, kind: kind(re.sub(r"[^\d.]", "", v)) if v and re.search(r"\d", v) else None
-    rt = next((r["Value"] for r in d.get("Ratings", []) if r["Source"] == "Rotten Tomatoes"), None)
-    s = {"mc": num(d.get("Metascore"), int), "rt": num(rt, int), "im": num(d.get("imdbRating"), float), "iv": num(d.get("imdbVotes"), int), "id": d["imdbID"], "src": "OMDb", "d": today}
+    s = {"mc": num(d.get("Metascore"), int), "im": num(d.get("imdbRating"), float), "iv": num(d.get("imdbVotes"), int), "id": d["imdbID"], "src": "OMDb", "d": today}
     return {k: v for k, v in s.items() if v is not None}
 
 def save(S):
@@ -55,11 +54,11 @@ def main():
     for name, w in wikidata.fetch(F, plain).items():
         s = S.get(name, {}); add = {k: v for k, v in w.items() if k not in s}
         if not add: continue
-        fresh = not {"mc", "rt", "im"} & set(s); S[name] = {**s, **add}
-        if {"mc", "rt"} & set(add):
+        fresh = not {"mc", "im"} & set(s); S[name] = {**s, **add}
+        if "mc" in add:
             new += 1; S[name]["src"] = "Wikidata" if fresh else s["src"] if "Wikidata" in s.get("src", "") else s["src"] + "; Wikidata"
             if fresh: S[name]["d"] = today
-    save(S); print(f"Wikidata: {new} titles gained a critics' score. {sum('mc' in v or 'rt' in v for v in S.values())} of {len(F)} have one")
+    save(S); print(f"Wikidata: {new} titles gained a critics' score. {sum('mc' in v for v in S.values())} of {len(F)} have one")
     if not os.environ.get("OMDB_KEY"): print("No OMDB_KEY set, so audience scores are left as they are."); return
     F.sort(key=lambda f: ("im" in S.get(f["t"], {}), day(f), -f["y"])); done, lost, why = 0, [], ""
     for f in F[:int(sys.argv[1]) if len(sys.argv) > 1 else 300]:

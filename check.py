@@ -22,6 +22,8 @@ with sync_playwright() as p:
         for s, n in (("#ess li", 8), ("#trails .card", 10), ("#twelve li", 12), ("#newf .tile", 4)): ok(g.locator(s).count() >= n, f"{s} has {g.locator(s).count()}, wanted {n}")
         yr = {f["t"]: f["y"] for f in F}; new = sum(yr[t] > max(yr.values()) - 10 for t in g.locator("#twelve .t > b").all_inner_texts())
         ok(new >= 6, f"only {new} of the weekly twelve are recent")
+        KR = json.load(open("src/critics.json"))["reviews"]; t = next(iter(KR)); g.fill("#g", t); g.press("#g", "Enter"); g.wait_for_timeout(150)
+        ok(g.locator(".crit blockquote").count() == len(KR[t]), f"reviews missing for {t}"); ok("Rotten" not in g.inner_text(".crit"), "Rotten Tomatoes is back"); g.screenshot(path=f"/tmp/long-take-sheet-{w}.png"); g.click("#x")
         g.screenshot(path=f"/tmp/long-take-{w}.png")
         for k in ("Series", "Film", ""):
             g.click(f'#ks [data-kind="{k}"]'); g.wait_for_timeout(200); ok(g.locator("#ess li").count() >= 8, f"few essentials for {k}")

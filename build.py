@@ -2,7 +2,7 @@
 import base64, json, sys
 import rating
 S = "src/"
-F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json")); C = json.load(open(S + "scores.json")); B = json.load(open(S + "books.json"))
+F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json")); C = json.load(open(S + "scores.json")); B = json.load(open(S + "books.json")); K = json.load(open(S + "critics.json"))
 err = []
 GENRES = {"Documentary","Thriller","Musical","Western","Animation","Action","Romance","Mystery","Comedy","Fantasy","Science fiction","Adventure","Horror","Crime","Drama","Experimental","War"}
 THEMES = {"wo","fo","dr","ap","lo","fa","em","me","ch","mo"}
@@ -31,9 +31,14 @@ for a, b, why in L:
     seen.add(frozenset((a, b)))
 for t, s in C.items():
     if t not in Y: err.append(f"score for a missing title: {t}")
-    for k, lo, hi in (("mc", 0, 100), ("rt", 0, 100), ("im", 1, 10)):
+    for k, lo, hi in (("mc", 0, 100), ("im", 1, 10)):
         if k in s and not lo <= s[k] <= hi: err.append(f"{t}: {k} is {s[k]}")
-    if ({"mc", "rt", "im"} & set(s)) and not s.get("d"): err.append(f"{t}: score has no date")
+    if ({"mc", "im"} & set(s)) and not s.get("d"): err.append(f"{t}: score has no date")
+for t in [t for l in K["lists"] for _, t in l["r"]] + list(K["reviews"]):
+    if t not in Y: err.append(f"critics.json names a missing title: {t}")
+for t, rs in K["reviews"].items():
+    for r in rs:
+        if not r["u"].startswith("https://") or not r["say"] or (r["of"] and not 0 <= r["s"] <= r["of"]): err.append(f"{t}: check the review from {r['in']}")
 for b in B:
     for k in ("t", "y", "d", "c", "k", "h", "st", "o", "v"):
         if not b.get(k): err.append(f"book {b.get('t')}: missing {k}")
@@ -49,7 +54,7 @@ safe = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
 h = open(S + "template.html").read()
 for k, v in {"__COUNT__": str(len(F)), "__FIRST__": str(min(Y.values())), "__LAST__": str(max(Y.values())),
              "__FONT__": base64.b64encode(open(S + "archivo.woff2", "rb").read()).decode(),
-             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L), "__SCORES__": safe(C), "__BOOKS__": safe(B), "__RATING__": safe(rating.films(F, C)), "__BRATING__": safe(rating.books(B))}.items(): h = h.replace(k, v)
+             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L), "__SCORES__": safe(C), "__BOOKS__": safe(B), "__RATING__": safe(rating.films(F, C, K)), "__TAKES__": safe(rating.takes(F, K)), "__BRATING__": safe(rating.books(B))}.items(): h = h.replace(k, v)
 open("index.html", "w").write(h)
 r = open("README.md").read().split("\n")
 r = [f"{len(F)} films and series on one timeline that re-ranks to your taste." if "films and series on one timeline" in x else x for x in r]
