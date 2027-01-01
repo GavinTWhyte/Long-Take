@@ -1,7 +1,8 @@
 """Build index.html from src/. Run: python3 build.py   Stops with a message if the data is wrong."""
-import base64, json, subprocess, sys
+import base64, json, sys
+import rating
 S = "src/"
-F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json")); C = json.load(open(S + "scores.json"))
+F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json")); C = json.load(open(S + "scores.json")); B = json.load(open(S + "books.json"))
 err = []
 GENRES = {"Documentary","Thriller","Musical","Western","Animation","Action","Romance","Mystery","Comedy","Fantasy","Science fiction","Adventure","Horror","Crime","Drama","Experimental","War"}
 THEMES = {"wo","fo","dr","ap","lo","fa","em","me","ch","mo"}
@@ -33,6 +34,13 @@ for t, s in C.items():
     for k, lo, hi in (("mc", 0, 100), ("rt", 0, 100), ("im", 1, 10)):
         if k in s and not lo <= s[k] <= hi: err.append(f"{t}: {k} is {s[k]}")
     if ({"mc", "rt", "im"} & set(s)) and not s.get("d"): err.append(f"{t}: score has no date")
+for b in B:
+    for k in ("t", "y", "d", "c", "k", "h", "st", "o", "v"):
+        if not b.get(k): err.append(f"book {b.get('t')}: missing {k}")
+    if b["o"] not in G: err.append(f"book {b['t']}: no drawing called {b['o']}")
+    if set(b["h"]) - set("fu cr lo fa po sf gh la ir sh tr me wo ch".split()): err.append(f"book {b['t']}: unknown mood")
+    err += [f"book {b['t']}: no film called {f}" for f in b["fm"] if f not in Y]
+if len({b["t"] for b in B}) < len(B): err.append("duplicate book")
 linked = {t for a, b, _ in L for t in (a, b)}
 if err: sys.exit("\n".join(err))
 json_rows = lambda x: "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False) for i in x) + "\n]\n"
@@ -41,10 +49,10 @@ safe = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
 h = open(S + "template.html").read()
 for k, v in {"__COUNT__": str(len(F)), "__FIRST__": str(min(Y.values())), "__LAST__": str(max(Y.values())),
              "__FONT__": base64.b64encode(open(S + "archivo.woff2", "rb").read()).decode(),
-             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L), "__SCORES__": safe(C)}.items(): h = h.replace(k, v)
+             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L), "__SCORES__": safe(C), "__BOOKS__": safe(B), "__RATING__": safe(rating.films(F, C)), "__BRATING__": safe(rating.books(B))}.items(): h = h.replace(k, v)
 open("index.html", "w").write(h)
 r = open("README.md").read().split("\n")
 r = [f"{len(F)} films and series on one timeline that re-ranks to your taste." if "films and series on one timeline" in x else x for x in r]
 open("README.md", "w").write("\n".join(r))
-print(f"{len(F)} titles, {len(L)} links, {sum('wa' in f for f in F)} with where to watch, {len(C)} with scores")
+print(f"{len(F)} titles, {len(L)} links, {sum('wa' in f for f in F)} with where to watch, {len(C)} with scores, {len(B)} books")
 print("not linked:", [f["t"] for f in F if f["t"] not in linked and "n" in f and f["t"] not in old])

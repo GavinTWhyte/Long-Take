@@ -8,8 +8,9 @@ The page is built from `src/`. Never edit `index.html` by hand.
 2. **Where to watch, about 20 titles.** Take titles with no `wa`, starting with the best ranked and the newest, and also re-check a few with the oldest `d`. Use a page that shows Irish availability. A UK or US listing is not evidence for Ireland. If nothing confirms it, leave the title alone.
 3. **Corrections.** Update titles whose text is now wrong: a premise written before release, a new major award, a year or running time you can confirm. Do not rewrite verdicts for style.
 4. **Scores.** If the `OMDB_KEY` variable is set, run `python3 scores.py`. It fills missing scores first, then renews the oldest. For a title it cannot match, add `"Title": {"id": "tt..."}` to `src/scores.json` once you have seen the id on a real page, and run it again. If there is no key, or OMDb cannot be reached, leave the scores alone and say so. Never write the key in a file, a commit or a message.
-5. `python3 build.py`, then `python3 check.py`. Look at `/tmp/long-take-390.png` and `/tmp/long-take-1200.png`. Fix problems, and never weaken a check to get past it.
-6. Commit with a message naming what was added, and push to `main`. The site updates by itself.
+5. **Books, one to three.** Add to `src/books.json`: prizewinners, the source of a film or series just added (name it in `fm`), or a strong new book. `gu` and `nt` are ranks in the Guardian 2026 and New York Times 2024 lists, 0 if absent. `bm` is Book Marks counts: rave, positive, mixed, pan. `free` is 1 only for books on Project Gutenberg. `h` uses the mood codes that `build.py` checks.
+6. `python3 build.py`, then `python3 check.py`. Look at `/tmp/long-take-390.png` and `/tmp/long-take-1200.png`. Fix problems, and never weaken a check to get past it.
+7. Commit with a message naming what was added, and push to `main`. The site updates by itself.
 
 If a check still fails, push nothing and say what failed.
 
@@ -28,7 +29,10 @@ If a check still fails, push nothing and say what failed.
 | `o` | a drawing named in `src/glyphs.json`, something seen in that title |
 | `wa` | `{"s": [services], "f": 1 if free, "r": 1 if it can be rented, "d": "29 Nov 2026"}`. `d` is the day it was checked; empty means likely, not checked |
 
-Scores live in `src/scores.json`: `mc` Metacritic, `rt` Rotten Tomatoes percent, `im` IMDb, `iv` IMDb votes, `src` and `d` where and when they were read. Critics and audience stay separate: never average them. Letterboxd is left out because its terms could not be confirmed.
+Scores live in `src/scores.json`: `mc` Metacritic, `rt` Rotten Tomatoes percent, `im` IMDb, `iv` IMDb votes, `src` and `d` where and when they were read. Critics and audience are stored separately. `rating.py` combines them with polls and awards into the one score, so never type that score by hand. Run `python3 rating.py` after changing data and read the league table: if the order looks silly, find out why before pushing.
+
+When there is no OMDb key, published lists of Metacritic scores are a fair source for new titles. Put the list and its date in `src` and `d`.
+ Letterboxd is left out because its terms could not be confirmed.
 
 If a title can only be rented on IFI@Home, add `"rs": "IFI@Home"` to its `wa`; otherwise the page says Apple TV or Amazon.
 

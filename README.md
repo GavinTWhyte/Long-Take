@@ -10,6 +10,7 @@ Open the site: https://gavintwhyte.github.io/Long-Take/
 - **List** holds what you want to watch, and can be shared.
 - **Map** shows how the titles connect.
 - **All titles** has the filters.
+- **Books** is a shelf from Homer to now, scored the same way, with the films and series that came from them.
 - **Verdicts** keeps your scores, and puts new films on trial.
 
 Your list, scores and notes are stored only in your browser.
@@ -18,7 +19,7 @@ Your list, scores and notes are stored only in your browser.
 
 Rankings come from the Sight and Sound polls, the New York Times, the Guardian, BBC Culture and MUBI members. Most casts, running times and awards have not been checked yet. The verdicts and the links between films are opinions, written by Claude, an AI that has read about these titles and not watched them.
 
-Scores are shown as critics (Metacritic, Rotten Tomatoes) and audience (IMDb), side by side and never averaged. Each shows its source and date. Scores from [OMDb](https://www.omdbapi.com/) are used under CC BY-NC 4.0. This site is not connected to any of them.
+Every title with enough evidence has one score out of 100, worked out in [rating.py](rating.py) from critics, polls, audiences and awards. The page shows the workings. Critics' and audience scores also stay visible on their own, with source and date. Scores from [OMDb](https://www.omdbapi.com/) are used under CC BY-NC 4.0. This site is not connected to any of them.
 
 Drawings are original. The typeface is Archivo, under the SIL Open Font License.
 

@@ -44,7 +44,9 @@ def read(d, today):
 def main():
     if not os.environ.get("OMDB_KEY"): sys.exit("No OMDB_KEY set. Scores left as they are.")
     F = json.load(open("src/titles.json")); S = json.load(open(P)); t = datetime.date.today(); today = f"{t.day} {t:%b %Y}"
-    day = lambda f: datetime.datetime.strptime(S[f["t"]]["d"], "%d %b %Y") if S.get(f["t"], {}).get("d") else datetime.datetime.min
+    def day(f):
+        try: return datetime.datetime.strptime(S[f["t"]]["d"], "%d %b %Y")
+        except (KeyError, ValueError): return datetime.datetime.min    # no score yet, or only a rough date
     F.sort(key=lambda f: ("im" in S.get(f["t"], {}), day(f), -f["y"])); done, lost, why = 0, [], ""
     for f in F[:int(sys.argv[1]) if len(sys.argv) > 1 else 300]:
         try: d = find(f, S.get(f["t"], {}))

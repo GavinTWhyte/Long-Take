@@ -23,7 +23,7 @@ with sync_playwright() as p:
         g.screenshot(path=f"/tmp/long-take-{w}.png")
         for k in ("Series", "Film", ""):
             g.click(f'#ks [data-kind="{k}"]'); g.wait_for_timeout(200); ok(g.locator("#ess li").count() >= 8, f"few essentials for {k}")
-        for v in ("list", "map", "browse", "trial", "you"):
+        for v in ("list", "map", "browse", "books", "trial", "you"):
             g.click(f"nav [data-v={v}]"); g.wait_for_timeout(300)
             ok(g.evaluate("document.documentElement.scrollWidth") <= w, f"{v} is wider than a {w}px screen")
         for f in [f for f in F if f["y"] == max(x["y"] for x in F)][-15:]:
@@ -32,5 +32,13 @@ with sync_playwright() as p:
             if g.is_visible("#x"): g.click("#x")
         t, s = next((t, s) for t, s in json.load(open("src/scores.json")).items() if "mc" in s)
         g.fill("#g", t); g.press("#g", "Enter"); g.wait_for_timeout(150); ok(f"{s['mc']} out of 100" in g.inner_text("#sheet"), f"no score shown for {t}"); g.click("#x")
+        BK = json.load(open("src/books.json")); g.click("nav [data-v=books]"); g.wait_for_timeout(300)
+        ok(g.locator("#bshelf .sp").count() == len(BK), "books missing from the shelf"); ok(g.locator("#bpairs .card").count() > 30, "few book and film pairs")
+        for m in ("ir", "sh"): g.click(f"[data-bm={m}]")
+        ok({"ir", "sh"} <= set(next(x for x in BK if x["t"] == g.locator("#bls .t b").first.inner_text())["h"]), "book moods do not combine")
+        g.click("#bmc"); g.screenshot(path=f"/tmp/long-take-books-{w}.png")
+        g.locator("#bls .t").first.click(); ok(g.locator("#sheet h2").inner_text() == g.locator("#bls .t b").first.inner_text(), "book does not open"); g.select_option("#bsc", "8"); g.click("#x")
+        ok("You 8" in g.inner_text("#bls"), "book score not saved")
+        g.click("nav [data-v=you]"); ok(g.locator("#ess .sco b").count() >= 8, "scores missing from the front page")
     b.close()
 print("\n".join(bad) or "All checks passed"); sys.exit(bool(bad))
