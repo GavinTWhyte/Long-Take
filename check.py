@@ -30,5 +30,7 @@ with sync_playwright() as p:
             g.fill("#g", f["t"]); g.press("#g", "Enter"); g.wait_for_timeout(120)
             ok(f["t"] == g.inner_text("#sheet h2"), f"search does not open {f['t']}")
             if g.is_visible("#x"): g.click("#x")
+        t, s = next((t, s) for t, s in json.load(open("src/scores.json")).items() if "mc" in s)
+        g.fill("#g", t); g.press("#g", "Enter"); g.wait_for_timeout(150); ok(f"{s['mc']} out of 100" in g.inner_text("#sheet"), f"no score shown for {t}"); g.click("#x")
     b.close()
 print("\n".join(bad) or "All checks passed"); sys.exit(bool(bad))

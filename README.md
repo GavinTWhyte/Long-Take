@@ -18,6 +18,8 @@ Your list, scores and notes are stored only in your browser.
 
 Rankings come from the Sight and Sound polls, the New York Times, the Guardian, BBC Culture and MUBI members. Most casts, running times and awards have not been checked yet. The verdicts and the links between films are opinions, written by Claude, an AI that has read about these titles and not watched them.
 
+Scores are shown as critics (Metacritic, Rotten Tomatoes) and audience (IMDb), side by side and never averaged. Each shows its source and date. Scores from [OMDb](https://www.omdbapi.com/) are used under CC BY-NC 4.0. This site is not connected to any of them.
+
 Drawings are original. The typeface is Archivo, under the SIL Open Font License.
 
 Spotted a mistake or a missing title? Open an issue.

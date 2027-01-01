@@ -1,7 +1,7 @@
 """Build index.html from src/. Run: python3 build.py   Stops with a message if the data is wrong."""
 import base64, json, subprocess, sys
 S = "src/"
-F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json"))
+F = json.load(open(S + "titles.json")); L = json.load(open(S + "links.json")); G = json.load(open(S + "glyphs.json")); C = json.load(open(S + "scores.json"))
 err = []
 GENRES = {"Documentary","Thriller","Musical","Western","Animation","Action","Romance","Mystery","Comedy","Fantasy","Science fiction","Adventure","Horror","Crime","Drama","Experimental","War"}
 THEMES = {"wo","fo","dr","ap","lo","fa","em","me","ch","mo"}
@@ -28,6 +28,11 @@ for a, b, why in L:
     if a not in Y or b not in Y: err.append(f"link to a missing title: {a} > {b}"); continue
     if frozenset((a, b)) in seen: err.append(f"duplicate link: {a} > {b}")
     seen.add(frozenset((a, b)))
+for t, s in C.items():
+    if t not in Y: err.append(f"score for a missing title: {t}")
+    for k, lo, hi in (("mc", 0, 100), ("rt", 0, 100), ("im", 1, 10)):
+        if k in s and not lo <= s[k] <= hi: err.append(f"{t}: {k} is {s[k]}")
+    if ({"mc", "rt", "im"} & set(s)) and not s.get("d"): err.append(f"{t}: score has no date")
 linked = {t for a, b, _ in L for t in (a, b)}
 if err: sys.exit("\n".join(err))
 json_rows = lambda x: "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False) for i in x) + "\n]\n"
@@ -36,10 +41,10 @@ safe = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
 h = open(S + "template.html").read()
 for k, v in {"__COUNT__": str(len(F)), "__FIRST__": str(min(Y.values())), "__LAST__": str(max(Y.values())),
              "__FONT__": base64.b64encode(open(S + "archivo.woff2", "rb").read()).decode(),
-             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L)}.items(): h = h.replace(k, v)
+             "__DATA__": safe(F), "__GLY__": safe(G), "__LINKS__": safe(L), "__SCORES__": safe(C)}.items(): h = h.replace(k, v)
 open("index.html", "w").write(h)
 r = open("README.md").read().split("\n")
 r = [f"{len(F)} films and series on one timeline that re-ranks to your taste." if "films and series on one timeline" in x else x for x in r]
 open("README.md", "w").write("\n".join(r))
-print(f"{len(F)} titles, {len(L)} links, {sum('wa' in f for f in F)} with where to watch")
+print(f"{len(F)} titles, {len(L)} links, {sum('wa' in f for f in F)} with where to watch, {len(C)} with scores")
 print("not linked:", [f["t"] for f in F if f["t"] not in linked and "n" in f and f["t"] not in old])
