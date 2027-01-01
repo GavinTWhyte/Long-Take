@@ -1,0 +1,33 @@
+name: Refresh scores
+# Runs when titles change, and twice a month. Wikidata needs no key. OMDB_KEY is optional and lives in the repo's Actions secrets.
+on:
+  workflow_dispatch:
+  schedule: [{cron: "23 11 2,16 * *"}]
+  push:
+    branches: [main]
+    paths: [src/titles.json, scores.py, wikidata.py, .github/workflows/scores.yml]
+permissions: {contents: write, pages: write}
+concurrency: {group: scores}
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Fetch scores
+        env: {OMDB_KEY: "${{ secrets.OMDB_KEY }}"}
+        run: python3 scores.py 600
+      - name: Build and check
+        run: |
+          pip install -q playwright && playwright install --with-deps chromium > /dev/null
+          python3 rating.py && python3 build.py && python3 check.py
+      - name: Save if anything changed
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          git add src/scores.json src/titles.json index.html README.md
+          git diff --cached --quiet && echo "Nothing new" && exit 0
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Refresh scores" && git pull -q --rebase && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || echo "Pages will update on the next push"

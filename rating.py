@@ -1,7 +1,7 @@
 """The Long Take score: one number out of 100 from every piece of evidence held on a title. Run it alone to see the league table.
 
 Each piece of evidence becomes points out of 100 and carries a weight. A rank turns into points on a curve, so 1st and 10th
-differ more than 91st and 100th. Everything starts from a neutral 72 that counts as two votes, so a title with one good
+differ more than 91st and 100th. Rotten Tomatoes counts little, because it says how many liked a film and not how much. Everything starts from a neutral 72 that counts as two votes, so a title with one good
 notice cannot beat one that critics, polls and audiences all back. Too little evidence gives no score at all, never a guess.
 The order is the meaning: about 60 to 75 is a decent title with thin or mixed backing, 80s are strong, 90 and up is rare."""
 import json, math
@@ -9,6 +9,7 @@ PRIOR, PRIOR_W, LEAST = 72, 2, 1.5
 rank = lambda top, fall: lambda r: top - fall * math.log(r)
 RULES = [  # label, how to read it from a title, points, weight
     ("Critics, Metacritic", lambda f, s: s.get("mc"), float, 3),
+    ("Share of good reviews, Rotten Tomatoes", lambda f, s: s.get("rt"), lambda v: 50 + .42 * v, 1),
     ("Audience, IMDb", lambda f, s: s.get("im"), lambda v: 40 + (v - 5) / 4.2 * 60, 1.5),
     ("Critics' all-time poll, Sight and Sound", lambda f, s: f["r"], rank(99, 2), 3),
     ("Best of the century, New York Times", lambda f, s: f["ny"], rank(97, 2.2), 2),
