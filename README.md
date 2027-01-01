@@ -1,6 +1,6 @@
 # The Long Take
 
-518 films and series on one timeline that re-ranks to your taste.
+527 films and series on one timeline that re-ranks to your taste.
 
 Open the site: https://gavintwhyte.github.io/Long-Take/
 
