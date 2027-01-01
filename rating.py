@@ -24,6 +24,12 @@ OUTLET = (rank(94, 3), 2)   # each outlet that puts it on a list of its own: Cah
 BOOKS = [
     ("Best of all time, Guardian", lambda b, s, k: b["gu"], rank(99, 2.2), 4),
     ("Best of the century, New York Times", lambda b, s, k: b["nt"], rank(97, 2.2), 3),
+    ("Best of the century so far, El País", lambda b, s, k: b.get("ba"), rank(97, 2.4), 3),
+    ("Best Irish fiction since 2000, The Irish Times", lambda b, s, k: b.get("it"), rank(95, 2.6), 3),
+    ("Best novels in Spanish 1982 to 2007, Semana", lambda b, s, k: b.get("se"), rank(95, 2.6), 3),
+    ("Best books in Irish since 2000, The Irish Times", lambda b, s, k: b.get("ga"), rank(95, 2.6), 3),
+    ("Peruvian writers' poll", lambda b, s, k: b.get("pe") and b["pe"][1], rank(94, 2.6), 2.5),
+    ("Readers' books of the century, Le Monde", lambda b, s, k: b.get("lm"), rank(94, 2.4), 1.5),
     ("Reviews, Book Marks", lambda b, s, k: b.get("bm"), lambda m: 100 * (m[0] + .75 * m[1] + .4 * m[2]) / sum(m), 2),
     ("Major prize", lambda b, s, k: len(b["w"]), lambda n: 88 + min(n - 1, 2) * 2, 1.5)]
 
@@ -43,7 +49,7 @@ def left_out(f, k, K):
         if l["full"] and l["by"] not in here and l["y"] in (f["y"], f["y"] + 1): off.setdefault(l["by"], []).append(l["y"])
     return [[by, sorted(ys)] for by, ys in off.items()]
 
-CROWD = {"Selected reviews, Metacritic", "Audience, IMDb"}
+CROWD = {"Selected reviews, Metacritic", "Audience, IMDb", "Readers' books of the century, Le Monde"}
 NONE = {"on": [], "off": [], "reviews": []}
 def rate(x, s, rules, k=NONE):
     ev = [(label, max(0, min(100, pts(v))), w) for label, get, pts, w in rules for v in [get(x, s, k)] if v]

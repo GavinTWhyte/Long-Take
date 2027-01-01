@@ -44,7 +44,11 @@ for b in B:
         if not b.get(k): err.append(f"book {b.get('t')}: missing {k}")
     if b["o"] not in G: err.append(f"book {b['t']}: no drawing called {b['o']}")
     if set(b["h"]) - set("fu cr lo fa po sf gh la ir sh tr me wo ch".split()): err.append(f"book {b['t']}: unknown mood")
+    err += [f"book {b['t']}: bad rank {k}" for k in ("gu", "nt", "ba", "it", "ga", "se", "lm") if not 0 <= b.get(k, 0) <= 100]
     err += [f"book {b['t']}: no film called {f}" for f in b["fm"] if f not in Y]
+for k in ("gu", "nt", "ba", "it", "ga", "se", "lm"):
+    r = [b[k] for b in B if b.get(k)]
+    if len(set(r)) < len(r): err.append(f"two books share a {k} rank")
 if len({b["t"] for b in B}) < len(B): err.append("duplicate book")
 linked = {t for a, b, _ in L for t in (a, b)}
 if err: sys.exit("\n".join(err))
